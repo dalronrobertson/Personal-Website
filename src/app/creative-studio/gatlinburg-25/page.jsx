@@ -1,14 +1,12 @@
 import AlbumPage from "@/components/editorial/AlbumPage";
-import { collections } from "@/lib/collections";
-const collection = collections.find((c) => c.slug === "gatlinburg-25");
-export const metadata = {
-  title: collection.name,
-  description: collection.description,
-  alternates: {
-    canonical: "https://dalronjrobertson.com/creative-studio/gatlinburg-25",
-  },
-};
+import { PageSchema, pageMetadata } from "@/lib/site-meta";
+export const metadata = pageMetadata("/creative-studio/gatlinburg-25");
 export const revalidate = 3600;
 export default function Page() {
-  return <AlbumPage slug="gatlinburg-25" />;
+  return (
+    <>
+      <PageSchema path="/creative-studio/gatlinburg-25" />
+      <AlbumPage slug="gatlinburg-25" />
+    </>
+  );
 }

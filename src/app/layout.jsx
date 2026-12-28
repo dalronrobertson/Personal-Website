@@ -1,105 +1,31 @@
 import "./globals.css";
+import { author, origin } from "@/lib/site-meta";
+
 export const metadata = {
-  title: {
-    default: "Dalron J. Robertson · Research, pharmacy and writing",
-    template: "%s | Dalron J. Robertson",
-  },
-  description:
-    "Dalron J. Robertson is a scientist, author, pharmacy intern, and founder of NaS in Chicago.",
-  authors: [
-    { name: "Dalron J. Robertson", url: "https://dalronjrobertson.com" },
-  ],
-  keywords: [
-    "Dalron J. Robertson",
-    "Dalron Robertson",
-    "NaS",
-    "founder",
-    "writer",
-    "biomedical research",
-    "computational biology",
-    "clinical pharmacy",
-    "drug discovery",
-    "precision medicine",
-    "translational science",
-    "bioinformatics",
-    "oncology",
-    "infectious disease",
-  ],
-  metadataBase: new URL("https://dalronjrobertson.com"),
-
-  /* ---------- Icons ---------- */
+  metadataBase: new URL(origin),
+  title: { default: author, template: "%s | " + author },
+  applicationName: author,
+  authors: [{ name: author, url: origin + "/" }],
+  manifest: "/site.webmanifest",
   icons: {
-    icon: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
-    other: [{ rel: "mask-icon", url: "/favicon.svg", color: "#000000" }],
-  },
-
-  /* ---------- Open Graph / social preview ---------- */
-  openGraph: {
-    title: "Dalron J. Robertson, M.S.",
-    description:
-      "Dalron J. Robertson’s research, books, pharmacy experience, and photographs.",
-    url: "https://dalronjrobertson.com",
-    siteName: "Dalron J. Robertson",
-    locale: "en_US",
-    type: "profile",
-    images: [
-      {
-        url: "/opengraph-image",
-        width: 1200,
-        height: 630,
-        alt: "Dalron J. Robertson site preview",
-      },
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
     ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Dalron J. Robertson, M.S.",
-    description:
-      "Dalron J. Robertson’s research, books, pharmacy experience, and photographs.",
-    images: ["/opengraph-image"],
-  },
-
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true },
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
 export const viewport = {
-  themeColor: "#000000",
+  width: "device-width", initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fffdf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#141517" },
+  ],
 };
 
 export default function RootLayout({ children }) {
-  const personSchema = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Dalron J. Robertson",
-    url: "https://dalronjrobertson.com",
-    sameAs: [
-      "https://github.com/AGuyNamedDJ",
-      "https://www.linkedin.com/in/dalronjrobertson/",
-      "https://www.instagram.com/aguynameddj/",
-      "https://dalronrobertson.substack.com",
-      "https://beliapp.co/profile/dalronrobertson",
-      "https://www.youtube.com/@AGNDJ",
-    ],
-    jobTitle: ["Biomedical Researcher", "Pharmacy Intern", "Founder"],
-    worksFor: [
-      { "@type": "Organization", name: "UChicago Medicine" },
-      { "@type": "Organization", name: "NaS" },
-    ],
-    alumniOf: [
-      { "@type": "CollegeOrUniversity", name: "Jackson State University" },
-      { "@type": "CollegeOrUniversity", name: "Mississippi College" },
-    ],
-    affiliation: {
-      "@type": "CollegeOrUniversity",
-      name: "Chicago State University",
-    },
-  };
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -108,7 +34,6 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="/folio/excerpt.css" />
         <link rel="stylesheet" href="/folio/work.css" />
         <link rel="preload" href="/folio/inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(personSchema)}} />
       </head>
       <body>
         <a href="#site-content" className="skip">Skip to content</a>

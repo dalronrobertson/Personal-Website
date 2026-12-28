@@ -1,15 +1,12 @@
 import AlbumPage from "@/components/editorial/AlbumPage";
-import { collections } from "@/lib/collections";
-const collection = collections.find((c) => c.slug === "bachelors-graduation");
-export const metadata = {
-  title: collection.name,
-  description: collection.description,
-  alternates: {
-    canonical:
-      "https://dalronjrobertson.com/creative-studio/bachelors-graduation",
-  },
-};
+import { PageSchema, pageMetadata } from "@/lib/site-meta";
+export const metadata = pageMetadata("/creative-studio/bachelors-graduation");
 export const revalidate = 3600;
 export default function Page() {
-  return <AlbumPage slug="bachelors-graduation" />;
+  return (
+    <>
+      <PageSchema path="/creative-studio/bachelors-graduation" />
+      <AlbumPage slug="bachelors-graduation" />
+    </>
+  );
 }
