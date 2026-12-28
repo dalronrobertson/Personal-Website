@@ -1,9 +1,7 @@
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 export const metadata = {
   title: {
-    default: "Dalron J. Robertson | Scientist, Author, Founder",
+    default: "Dalron J. Robertson · Research, pharmacy and writing",
     template: "%s | Dalron J. Robertson",
   },
   description:
@@ -103,46 +101,24 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Favicons & PWA assets */}
-        <link
-          rel="apple-touch-icon"
-          sizes="180x180"
-          href="/apple-touch-icon.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="96x96"
-          href="/favicon-96x96.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="192x192"
-          href="/web-app-manifest-192x192.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="512x512"
-          href="/web-app-manifest-512x512.png"
-        />
-        <link rel="mask-icon" href="/favicon.svg" color="#000000" />
-        <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content="#000000" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-        />
+        <script src="/folio/reading.js" />
+        <link rel="stylesheet" href="/folio/editorial.css" />
+        <link rel="stylesheet" href="/folio/excerpt.css" />
+        <link rel="stylesheet" href="/folio/work.css" />
+        <link rel="preload" href="/folio/inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(personSchema)}} />
       </head>
-      <body className="antialiased">
-        <Navbar />
-        <div id="site-content" tabIndex={-1}>
-          {children}
-        </div>
-        <Footer />
+      <body>
+        <a href="#site-content" className="skip">Skip to content</a>
+        <header className="mast" suppressHydrationWarning dangerouslySetInnerHTML={{__html:"<a class=\"initials\" href=\"/\" aria-label=\"Dalron J. Robertson, home\">D<i>J</i>R</a><nav aria-label=\"Main\"><a href=\"/work\">Work</a><a href=\"/writing\">Writing</a><a href=\"/about\">About</a><a href=\"/life\">Photos</a></nav><button type=\"button\" class=\"palette\" data-theme-switch=\"\" aria-label=\"Switch between light and dark mode\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\"><path class=\"moon\" d=\"M20.3 14.8A9 9 0 0 1 9.2 3.7a8.8 8.8 0 1 0 11.1 11.1Z\"></path><g class=\"sun\"><circle cx=\"12\" cy=\"12\" r=\"4.2\"></circle><path d=\"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5\"></path></g></svg></button>"}}/>
+        {children}
+        <footer id="contact" suppressHydrationWarning dangerouslySetInnerHTML={{__html:"<div class=\"line\"><h2>Get in touch</h2><a class=\"mail\" href=\"mailto:dalronj.robertson@gmail.com\">dalronj.robertson@gmail.com</a></div><div class=\"line footlinks\"><nav aria-label=\"Elsewhere\" class=\"social\"><a href=\"https://www.linkedin.com/in/dalronjrobertson/\">LinkedIn</a><a href=\"https://github.com/AGuyNamedDJ\">GitHub</a><a href=\"https://x.com/dalron\" rel=\"me\" aria-label=\"X, @dalron\">X</a><a href=\"https://dalronrobertson.substack.com/\">Substack</a></nav><nav aria-label=\"Site information\"><a href=\"/legal/privacy\">Privacy</a><a href=\"/legal/terms\">Terms</a><a href=\"/sitemap\">Sitemap</a></nav></div><small>© 2026 Dalron J. Robertson</small>"}}/>
+        <script defer src="/folio/reader.js" />
+        <script defer src="/folio/plates.js" />
+        <script defer src="/folio/anatomy.js" />
+        <script defer src="/folio/camera.js" />
       </body>
     </html>
   );

@@ -53,7 +53,7 @@ test("unpaired collections keep valid formats and safely encode filenames", asyn
       xml(["folder/A &amp; B.jpg", "E10-E.jpg", "E2-E.jpg", "notes.txt"]),
     ),
   );
-  const images = await loadAlbum(collections[2]);
+  const images = await loadAlbum(collections.find(c => c.slug === "texas-state-fair"));
   assert.equal(images.length, 3);
   assert.ok(images[0].preview.endsWith("E2-E.jpg"));
   assert.ok(images[2].preview.endsWith("folder/A%20%26%20B.jpg"));

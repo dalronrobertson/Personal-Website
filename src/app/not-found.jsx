@@ -1,17 +1,12 @@
-import Link from "next/link";
-export default function NotFound() {
-  return (
-    <main className="not-found-page">
-      <p className="eyebrow">404</p>
-      <h1>
-        Page not
-        <br />
-        found.
-      </h1>
-      <p>This address does not match a page on the site.</p>
-      <Link className="text-link" href="/">
-        Back to home ↗
-      </Link>
-    </main>
-  );
+export const metadata = {
+  "title": "Page not found",
+  "robots": {
+    "index": false
+  }
+};
+
+const content = "<main class=\"opening\"><h1>Page not found</h1><p class=\"prose\">Try the <a href=\"/\">home page</a> or browse the <a href=\"/sitemap\">sitemap</a>.</p></main>";
+
+export default function Page() {
+  return <div id="site-content" tabIndex={-1} suppressHydrationWarning dangerouslySetInnerHTML={{__html:content}} />;
 }

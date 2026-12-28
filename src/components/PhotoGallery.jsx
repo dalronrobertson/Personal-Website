@@ -51,7 +51,7 @@ export default function PhotoGallery({ images, title = "Photo journal" }) {
               sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw"
               quality={80}
             />
-            <span aria-hidden="true">↗</span>
+            
           </button>
         ))}
       </div>
@@ -60,7 +60,7 @@ export default function PhotoGallery({ images, title = "Photo journal" }) {
           <button
             onClick={() => setCount((n) => Math.min(n + 18, images.length))}
           >
-            More photographs <span aria-hidden="true">↓</span>
+            More photographs
           </button>
           <p>
             {count} of {images.length}
@@ -147,7 +147,7 @@ export default function PhotoGallery({ images, title = "Photo journal" }) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View original ↗
+                  View original
                 </a>
               )}
             </div>
