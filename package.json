@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AGuyNamedDJ/Personal-Website.git"
+    "url": "git+https://github.com/dalronrobertson/Personal-Website.git"
   },
   "keywords": [
     "Dalron J. Robertson",
@@ -24,7 +24,7 @@
   "author": "Dalron J. Robertson",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/AGuyNamedDJ/Personal-Website/issues"
+    "url": "https://github.com/dalronrobertson/Personal-Website/issues"
   },
   "homepage": "https://dalronjrobertson.com",
   "description": "Personal website for Dalron J. Robertson.",

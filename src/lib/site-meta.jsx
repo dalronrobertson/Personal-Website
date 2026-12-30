@@ -64,7 +64,7 @@ export function PageSchema({ path }) {
       "@type": "Person", ...person, name: author, url: origin + "/",
       image: origin + "/folio/graduation-800.webp",
       jobTitle: "Founder and CEO", worksFor: { "@type": "Organization", name: "NaS Research", url: "https://nasresearch.bio/" },
-      sameAs: ["https://www.linkedin.com/in/dalronjrobertson/", "https://github.com/AGuyNamedDJ", "https://x.com/dalron", "https://dalronrobertson.substack.com/"],
+      sameAs: ["https://www.linkedin.com/in/dalronjrobertson/", "https://github.com/dalronrobertson", "https://x.com/dalron", "https://dalronrobertson.substack.com/"],
     },
     { "@type": "WebSite", ...site, name: author, url: origin + "/", publisher: person, inLanguage: "en" },
     {

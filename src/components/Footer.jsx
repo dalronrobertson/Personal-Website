@@ -2,7 +2,7 @@ import Link from "next/link";
 const social = [
   ["LinkedIn", "https://www.linkedin.com/in/dalronjrobertson/"],
   ["Instagram", "https://www.instagram.com/aguynameddj/"],
-  ["GitHub", "https://github.com/AGuyNamedDJ"],
+  ["GitHub", "https://github.com/dalronrobertson"],
   ["Substack", "https://dalronrobertson.substack.com"],
   ["YouTube", "https://www.youtube.com/@AGNDJ"],
   ["Beli", "https://beliapp.co/profile/dalronrobertson"],
