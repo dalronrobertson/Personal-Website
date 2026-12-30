@@ -58,7 +58,10 @@
   const q=s=>gallery.querySelector(s);
   const panel=q('.atlas-window'), list=q('.model-select'), poster=q('.model-link');
   const start=q('.start-model'), tip=q('#model-tip');
-  const image=q('img'), inspect=q('.inspect');
+  const image=q('img'), inspect=q('.inspect'), motion=q('.model-motion');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const syncMotion=()=>{motion.hidden=reduced.matches||!panel.hasAttribute('data-rendered')};
+  reduced.addEventListener?.('change',syncMotion);
   const options={
     'lungs':['Lungs','Lungs with the trachea and right and left lobes'],
     'bronchial-tree':['Bronchial tree','Anatomical model of the trachea dividing into two branching bronchi'],
@@ -67,18 +70,20 @@
   let active='bronchial-tree',viewer,loading,sequence=0,started=false;
   function fallback(){
     delete panel.dataset.rendered;
+    syncMotion();
     tip.textContent='Still preview. Open the model in NaS 3D Studio.';
     panel.removeAttribute('aria-busy');
   }
-  async function load(){
+  async function load(explicit=false){
     started=true;
     start.hidden=true;
     const token=++sequence;
     panel.setAttribute('aria-busy','true');
     delete panel.dataset.rendered;
+    syncMotion();
     tip.textContent='Loading '+options[active][0].toLowerCase()+' in 3D…';
     try {
-      loading??=import('./studio/viewer.js').then(m=>m.create(panel,fallback));
+      loading??=import('./studio/viewer.js?v=15').then(m=>m.create(panel,fallback,motion));
       viewer=await loading;
       if(token!==sequence)return;
       await viewer.show(active,options[active][1]);
@@ -86,10 +91,14 @@
       panel.dataset.rendered='';
       panel.removeAttribute('aria-busy');
       tip.textContent='Drag or use arrow keys to rotate.';
-    }catch{if(token===sequence)fallback()}
+      syncMotion();
+      if(explicit)panel.querySelector('canvas').focus({preventScroll:true});
+    }catch{
+      if(token===sequence){fallback();if(explicit)poster.focus({preventScroll:true})}
+    }
   }
   list.hidden=false;
-  start.addEventListener('click',load);
+  start.addEventListener('click',e=>load(e.detail===0));
   for(const button of list.children)button.addEventListener('click',()=>{
     const id=button.dataset.model;
     if(id===active&&panel.hasAttribute('data-rendered'))return;

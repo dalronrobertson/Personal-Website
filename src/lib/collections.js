@@ -64,6 +64,7 @@ export const collections = [
   },
   {
     slug: "texas-state-fair",
+    reviewedOnly: true,
     title: "A day at the fair.",
     name: "Texas State Fair",
     year: "2023",
@@ -77,10 +78,10 @@ export const collections = [
     slug: "bachelors-graduation",
     title: "Bachelor’s graduation.",
     name: "Bachelor’s Graduation",
-    year: "Jackson State University",
+    year: "December 2018",
     category: "Milestones",
-    description:
-      "Celebrating a Bachelor of Science in Biology at Jackson State University.",
+    description: "I earned my BS in Biology at Jackson State University in December 2018.",
+    metaDescription: "Celebrating a Bachelor of Science in Biology at Jackson State University.",
     cover: photo("bachelors-graduation", "GRAD-JSU-O-748.jpeg"),
     bucket: "bachelors-graduation",
     env: "NEXT_PUBLIC_S3_BUCKET_ALBUM_BACHELORS_GRADUATION",

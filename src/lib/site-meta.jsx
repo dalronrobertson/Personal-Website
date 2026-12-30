@@ -22,11 +22,11 @@ const pages = [
   ["/work", "Computational research and software", "Explore Dalron J. Robertson’s work at NaS Research on breast cancer subtypes, ClinVar conflicts and interactive 3D anatomy models.", "CollectionPage"],
   ["/writing", "Books and essays", "Read excerpts from Dalron J. Robertson’s two Circuit Breakers novels and his memoir, To Love Ignorantly. Find editions, essays and scientific writing.", "CollectionPage"],
   ["/life", "Photo journal", "See Chicago at dusk, graduation portraits and photographs from Gatlinburg and the Texas State Fair in Dalron J. Robertson’s photo journal.", "CollectionPage"],
-  ["/legal/privacy", "Privacy policy", "How Dalron J. Robertson’s website handles information, cookies and links to outside services, and how to get in touch about privacy."],
-  ["/legal/terms", "Terms of service", "Read the terms for using Dalron J. Robertson’s website, including rights to writing and photographs, third-party links and liability."],
+  ["/legal/privacy", "Privacy policy", "How this site remembers your theme, delivers photographs and handles email, external links and technical information."],
+  ["/legal/terms", "Terms of service", "Terms for using Dalron J. Robertson’s writing, photographs, research and educational models, with guidance on reuse and external links."],
   ["/sitemap", "Site map", "Find Dalron J. Robertson’s research projects, books, essays, photo albums, professional experience and site policies."],
   ...collections.map(c => ["/creative-studio/" + c.slug, c.name,
-    c.description.replace("where I earned my", "where Dalron J. Robertson earned his").replace("my 2025 trip", "Dalron J. Robertson’s 2025 trip"),
+    c.metaDescription || c.description.replace("where I earned my", "where Dalron J. Robertson earned his").replace("my 2025 trip", "Dalron J. Robertson’s 2025 trip"),
     "ImageGallery"]),
 ];
 
@@ -64,6 +64,8 @@ export function PageSchema({ path }) {
       "@type": "Person", ...person, name: author, url: origin + "/",
       image: origin + "/folio/graduation-800.webp",
       jobTitle: "Founder and CEO", worksFor: { "@type": "Organization", name: "NaS Research", url: "https://nasresearch.bio/" },
+      alumniOf: ["Jackson State University", "Mississippi College"].map(name => ({ "@type": "CollegeOrUniversity", name })),
+      affiliation: { "@type": "CollegeOrUniversity", name: "Chicago State University" },
       sameAs: ["https://www.linkedin.com/in/dalronjrobertson/", "https://github.com/dalronrobertson", "https://x.com/dalron", "https://dalronrobertson.substack.com/"],
     },
     { "@type": "WebSite", ...site, name: author, url: origin + "/", publisher: person, inLanguage: "en" },

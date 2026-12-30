@@ -1,25 +1,44 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+
+const batchSize = 18;
+
 export default function PhotoGallery({ images, title = "Photo journal" }) {
   const [selected, setSelected] = useState(null),
-    [count, setCount] = useState(18),
+    [count, setCount] = useState(batchSize),
     [failed, setFailed] = useState(false);
-  const dialog = useRef(null),
+  const grid = useRef(null),
+    firstNew = useRef(null),
+    dialog = useRef(null),
+    closeButton = useRef(null),
     opener = useRef(null),
     touch = useRef(null);
   const open = selected !== null;
-  function show(index) {
-    if (!open) opener.current = document.activeElement;
+  function loadMore() {
+    firstNew.current = count;
+    setCount(Math.min(count + batchSize, images.length));
+  }
+  useEffect(() => {
+    if (firstNew.current === null) return;
+    grid.current?.children[firstNew.current]?.focus();
+    firstNew.current = null;
+  }, [count]);
+
+  function show(index, tile) {
+    opener.current = tile;
     setSelected(index);
     setFailed(false);
   }
   function close() {
+    touch.current = null;
     setSelected(null);
     setFailed(false);
   }
   function move(direction) {
-    setSelected((i) => Math.max(0, Math.min(images.length - 1, i + direction)));
+    const index = selected + direction;
+    if (!open || index < 0 || index >= images.length) return;
+    setSelected(index);
     setFailed(false);
   }
   useEffect(() => {
@@ -28,41 +47,46 @@ export default function PhotoGallery({ images, title = "Photo journal" }) {
       previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     if (!el.open) el.showModal();
+    closeButton.current?.focus({ preventScroll: true });
     return () => {
       el.close();
       document.body.style.overflow = previous;
-      opener.current?.focus();
+      opener.current?.focus({ preventScroll: true });
     };
   }, [open]);
   return (
     <>
-      <div className="photo-masonry">
+      <div ref={grid} className="photo-masonry">
         {images.slice(0, count).map((image, index) => (
           <button
-            key={`${image.preview}-${index}`}
+            key={image.preview}
+            type="button"
             className={`photo-tile tile-${index % 5}`}
-            onClick={() => show(index)}
-            aria-label={`Open ${title}, photo ${index + 1} of ${images.length}`}
+            onClick={(e) => show(index, e.currentTarget)}
+            aria-label={`Open photo ${index + 1} of ${images.length}. ${image.alt || title}`}
           >
             <Image
               src={image.preview}
-              alt={`${image.alt || title}, photograph ${index + 1}`}
-              fill
-              sizes="(max-width:640px) 100vw, (max-width:1000px) 50vw, 33vw"
+              alt={image.alt || title}
+              width={image.width || 3}
+              height={image.height || 4}
+              style={image.width && image.height ? {
+                aspectRatio: `auto ${image.width} / ${image.height}`,
+              } : undefined}
+              sizes="(max-width:640px) 100vw, (max-width:1254px) 44vw, 552px"
+              loading="lazy"
+              decoding="async"
               quality={80}
             />
-            
           </button>
         ))}
       </div>
       {count < images.length && (
         <div className="more-photos">
-          <button
-            onClick={() => setCount((n) => Math.min(n + 18, images.length))}
-          >
+          <button type="button" onClick={loadMore}>
             More photographs
           </button>
-          <p>
+          <p role="status">
             {count} of {images.length}
           </p>
         </div>
@@ -92,30 +116,35 @@ export default function PhotoGallery({ images, title = "Photo journal" }) {
           <>
             <div className="viewer-top">
               <span>{title}</span>
-              <button onClick={close} aria-label="Close photo viewer" autoFocus>
+              <button ref={closeButton} type="button" onClick={close} aria-label="Close photo viewer">
                 ×
               </button>
             </div>
             <div
               className="viewer-image"
               onTouchStart={(e) => {
-                touch.current = e.touches[0].clientX;
+                touch.current = e.touches.length === 1 ? e.touches[0] : null;
               }}
+              onTouchCancel={() => { touch.current = null; }}
               onTouchEnd={(e) => {
-                if (touch.current !== null) {
-                  const delta = e.changedTouches[0].clientX - touch.current;
-                  if (Math.abs(delta) > 60) move(delta < 0 ? 1 : -1);
-                  touch.current = null;
-                }
+                const start = touch.current;
+                touch.current = null;
+                if (!start) return;
+                const end = e.changedTouches[0];
+                const dx = end.clientX - start.clientX;
+                const dy = end.clientY - start.clientY;
+                if (Math.abs(dx) > Math.max(60, Math.abs(dy))) move(-Math.sign(dx));
               }}
             >
               {failed ? (
-                <p>This photograph couldn’t be loaded. Try the next one.</p>
+                <p role="status">{images[selected].alt || title} This photograph couldn’t be loaded.</p>
               ) : (
                 <Image
                   key={selected}
                   src={images[selected].preview}
-                  alt={`${images[selected].alt || title}, photograph ${selected + 1}`}
+                  alt={images[selected].alt || title}
+                  loading="eager"
+                  decoding="async"
                   fill
                   sizes="95vw"
                   quality={90}
@@ -125,21 +154,23 @@ export default function PhotoGallery({ images, title = "Photo journal" }) {
             </div>
             <div className="viewer-bottom">
               <button
+                type="button"
                 onClick={() => move(-1)}
                 disabled={selected === 0}
                 aria-label="Previous photograph"
               >
-                ←
+                Previous
               </button>
               <span aria-live="polite">
                 {String(selected + 1).padStart(2, "0")} / {images.length}
               </span>
               <button
+                type="button"
                 onClick={() => move(1)}
                 disabled={selected === images.length - 1}
                 aria-label="Next photograph"
               >
-                →
+                Next
               </button>
               {images[selected].full && (
                 <a

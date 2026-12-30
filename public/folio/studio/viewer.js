@@ -4,7 +4,7 @@ import {MeshoptDecoder} from './meshopt_decoder.module.js';
 import {RoomEnvironment} from './RoomEnvironment.js';
 
 // One renderer, one resident model, and a visibility-scoped rotation.
-export function create(panel,fallback){
+export function create(panel,fallback,motion){
   const canvas=document.createElement('canvas');
   const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   if(!context)throw Error('WebGL unavailable');
@@ -118,10 +118,17 @@ export function create(panel,fallback){
     if(e.pointerId!==drag?.id)return;
     drag=null;idle();schedule();
   });
+  function toggleMotion(){
+    if(reduced.matches)return;
+    paused=!paused;
+    motion.textContent=paused?'Resume rotation':'Pause rotation';
+    sync();
+  }
+  motion.addEventListener('click',toggleMotion);
   canvas.addEventListener('keydown',e=>{
     const d=Math.PI/12;
     switch(e.key){
-      case ' ':if(!e.repeat&&!reduced.matches){paused=!paused;sync()}break;
+      case ' ':if(!e.repeat)toggleMotion();break;
       case 'Home':turn(0,0);break;
       case 'ArrowRight':turn(heading+d,pitch);break;
       case 'ArrowLeft':turn(heading-d,pitch);break;

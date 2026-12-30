@@ -3,7 +3,7 @@
   const camera=document.querySelector('.djr-cam');
   if(!camera)return;
   const q=s=>camera.querySelector(s);
-  const stage=q('.djr-cam-stage'), fire=q('.djr-cam-trigger'), port=q('.djr-cam-port');
+  const stage=q('.djr-cam-stage'), fire=q('.djr-cam-trigger');
   const tray=q('.djr-cam-stack'), deck=q('.djr-cam-deck'), live=q('.djr-cam-status');
   const prints=Array.from(deck.querySelectorAll('figure'));
   const prev=q('.photo-prev'), next=q('.photo-next');
@@ -12,6 +12,83 @@
   const mod=i=>(i+size)%size;
   let active=-1, drag, finish;
   const mark=n=>String(n).padStart(2,'0');
+
+  const panel=q('.djr-cam-body');
+  const instruction=q('.djr-cam-instruction');
+  let device,loading=false;
+  // Exported together by createI2() at 920 × 736 from the original GLB.
+  // Projection units are canvas widths. The patch sits at pixel (228,387).
+  const projection={
+    left:[.3526095328959351,.7023065672266882],
+    right:[.8357988856768195,.6652848784800351],
+    lead:[.012693444387620767,.018198213348672776]
+  };
+
+  async function frame(name,w,h,retry){
+    const image=new Image(w,h);
+    image.alt='';
+    image.draggable=false;
+    image.src='/folio/i2-'+name+'.png'+(retry?'?retry='+Date.now():'');
+    await image.decode();
+    if(image.naturalWidth!==w||image.naturalHeight!==h)throw new Error('Invalid I-2 frame');
+    return image;
+  }
+  async function prerendered(retry){
+    const [rest,key]=await Promise.all([frame('rest',920,736,retry),frame('press',120,120,retry)]);
+    key.className='i2-shutter';
+    Object.assign(key.style,{left:'24.7826%',top:'52.5815%',width:'13.0435%',height:'16.3043%'});
+    return {projection,mount(){
+      panel.style.setProperty('--key-x','31.3749127571%');
+      panel.style.setProperty('--key-y','60.7147501882%');
+      panel.replaceChildren(rest,key);
+    }};
+  }
+  async function timed(task,ms){
+    let timer;
+    try{
+      return await Promise.race([task,new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(new Error('Camera unavailable')),ms);
+      })]);
+    }finally{clearTimeout(timer)}
+  }
+  async function load(retry=false){
+    if(loading||device)return;
+    loading=true;
+    if(retry){
+      // Keep a keyboard user's focus on Retry while the request completes.
+      fire.setAttribute('aria-disabled','true');
+      live.textContent='Loading camera.';
+    }else fire.disabled=true;
+    fire.setAttribute('aria-label','Loading camera');
+    instruction.textContent='Loading camera…';
+    try{
+      let prepared;
+      try{
+        prepared=await timed(prerendered(retry),15000);
+      }catch{
+        // Render offscreen only if a frame cannot be decoded. Never replace
+        // a visible pose, even when a timed-out request eventually resolves.
+        if(navigator.connection?.saveData)throw new Error('Data saver');
+        prepared=await timed(import('/folio/instant-i2.js?v=i2-14')
+          .then(({createI2})=>createI2(panel)),30000);
+      }
+      prepared.mount();
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      device=prepared;
+      camera.dataset.ready='';
+      instruction.textContent='Press the shutter';
+      if(retry)live.textContent='Camera ready. Press the shutter.';
+      fire.setAttribute('aria-label','Press the shutter on the Polaroid I-2 to develop a Chicago photograph');
+    }catch{
+      instruction.textContent='Retry camera';
+      fire.setAttribute('aria-label','Retry camera');
+      live.textContent='Camera unavailable. Select Retry camera to try again.';
+    }finally{
+      loading=false;
+      fire.removeAttribute('aria-disabled');
+      fire.disabled=false;
+    }
+  }
 
   function select(i) {
     active=mod(i);
@@ -26,7 +103,8 @@
   }
 
   function shoot(){
-    if(finish||drag)return;
+    if(loading||finish||drag)return;
+    if(!device){load(true);return}
     const dest=mod(active+1),print=prints[dest];
     const img=print.querySelector('img');
     img.loading='eager';
@@ -53,6 +131,9 @@
     finish=done;
     if(reduced.matches||!print.animate){done();return}
 
+    panel.querySelector('.i2-shutter').animate(
+      [{opacity:0},{opacity:1,offset:.27},{opacity:1,offset:.54},{opacity:0}],
+      {duration:225,easing:'ease-in-out'});
     // A single blank piece of film moves through the angled roller. While
     // clipped to that slot its height increases; its border never stretches.
     flight=print.cloneNode(true);
@@ -60,31 +141,40 @@
     flight.removeAttribute('data-seat');
     flight.setAttribute('aria-hidden','true');
     stage.append(flight);
-    const base=stage.getBoundingClientRect(), slot=port.getBoundingClientRect();
+    const base=stage.getBoundingClientRect(), frame=panel.getBoundingClientRect();
     const bed=deck.getBoundingClientRect();
-    const width=flight.offsetWidth, height=flight.offsetHeight;
-    const startX=slot.left+slot.width/2-base.left,startY=slot.top-base.top;
-    const endX=bed.left+bed.width/2-base.left,endY=bed.top-base.top;
-    const scale=slot.width/width;
-    const pitch=Math.atan(.114);
-    const rad=pitch*180/Math.PI;
-    const pose=(x,y,angle,s)=>'translate3d('+(x-width/2)+'px,'+y+'px,0) rotate('+angle+'deg) scale('+s+')';
+    const width=flight.offsetWidth,height=flight.offsetHeight;
+    const {left,right,lead}=device.projection;
+    const startX=frame.left-base.left+frame.width*(left[0]+right[0])/2;
+    const startY=frame.top-base.top+frame.width*(left[1]+right[1])/2;
+    const endX=bed.left+bed.width/2-base.left, endY=bed.top-base.top;
+    const dx=right[0]-left[0],dy=right[1]-left[1];
+    const pitch=Math.atan2(dy,dx), scale=Math.hypot(dx,dy)*frame.width/width;
+    const pose=(x,y,a,sx,sy=sx,k=0)=>'translate3d('+(x-width/2)+'px,'+y+'px,0) rotate('+a+'rad) skewX('+k+'rad) scale('+sx+','+sy+')';
+    // The blank leading edge starts in the plane of the camera. As paper clears
+    // the roller, gravity straightens it. The clip stays on the projected slot.
+    const bend=Math.atan2(lead[0],lead[1])+pitch;
     const feed=(amount,offset)=>{
-      const lift=height*scale*(1-amount);
-      return {transform:pose(startX+lift*Math.sin(pitch),startY-lift*Math.cos(pitch),rad,scale),
+      const k=bend*.7*Math.pow(1-amount,3), sy=scale*(.35+.65*amount);
+      const lift=height*sy*(1-amount), drift=lift*Math.tan(k);
+      return {transform:pose(startX+lift*Math.sin(pitch)-drift*Math.cos(pitch),
+        startY-lift*Math.cos(pitch)-drift*Math.sin(pitch),pitch,scale,sy,k),
         clipPath:'inset('+(100-100*amount)+'% 0 0 0)',offset};
     };
     const at=(transform,offset)=>({transform,clipPath:'inset(0% 0 0 0)',offset});
-    frames.push(flight.animate([
-      feed(0,0),feed(.04,.055),feed(.86,.44),feed(1,.53),
-      at(pose(startX+(endX-startX)*.40,startY+(endY-startY)*.55,3.8,scale+(1-scale)*.6),.70),
-      at(pose(endX,endY,-1.2,1),1)
-    ],{duration:1500,easing:'cubic-bezier(.32,.12,.23,.99)',fill:'both'}));
+    const steps=[feed(0,0),feed(0,.09)];
+    for(let j=1;j<=24;j++){
+      const t=j/24;
+      steps.push(feed(t*(1+.45*t*(1-t)),.09+t*.57));
+    }
+    const settle=pose(endX,endY,-1.2*Math.PI/180,1);
+    steps.push(at(pose(endX,endY+4,-.032,1),.89),at(settle,1));
+    frames.push(flight.animate(steps,{duration:1610,easing:'linear',fill:'both'}));
     const photo=flight.querySelector('img');
     const run=()=>{
       if(finish!==done)return;
       const anim=photo.animate([{opacity:0},{opacity:.14,offset:.19},{opacity:.79,offset:.66},{opacity:1}],
-        {delay:Math.max(0,810-(frames[0].currentTime||0)),duration:1770,easing:'ease-in-out',fill:'both'});
+        {delay:Math.max(0,1090-(frames[0].currentTime||0)),duration:1660,easing:'ease-in-out',fill:'both'});
       frames.push(anim);anim.onfinish=done;
     };
     if(photo.complete&&photo.naturalWidth)run();
@@ -120,6 +210,10 @@
   let width=innerWidth;
   window.addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;finish?.()}},{passive:true});
   reduced.addEventListener?.('change',()=>{if(reduced.matches)finish?.()});
-  fire.hidden=false;
-  camera.dataset.ready='';
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();load()}
+    },{rootMargin:'720px 0px'});
+    observer.observe(camera);
+  }else load();
 })();

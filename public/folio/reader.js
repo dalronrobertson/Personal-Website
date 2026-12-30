@@ -307,7 +307,13 @@
   function open(btn,trigger,keyboard) {
     const token=++request;
     const item=btn.closest('li');
-    const art=covers.get(btn);
+    let art=covers.get(btn);
+    if(!art){
+      art=item.querySelector('.cover img').cloneNode();
+      art.decoding='sync';
+      art.loading='eager';
+      covers.set(btn,art);
+    }
     const launch=()=>{
       if(token!==request||dialog.open||closing)return;
       const origin=!reduced.matches&&block.animate&&window.DOMMatrix?originOf(item):null;
@@ -335,12 +341,6 @@
   }
   for (const btn of document.querySelectorAll('.open-reader')){
     const item=btn.closest('li'),cover=item.querySelector('.cover').closest('a');
-    // Retain the exact decoded image for every subsequent opening.
-    const art=cover.querySelector('img').cloneNode();
-    art.decoding='sync';
-    art.loading='eager';
-    covers.set(btn,art);
-    art.decode?.().catch(()=>{});
     item.querySelector('.static-excerpt').hidden=true;
     btn.hidden=false;
     cover.setAttribute('aria-haspopup','dialog');

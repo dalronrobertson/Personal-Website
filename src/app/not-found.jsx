@@ -1,7 +1,8 @@
 export const metadata = {
   "title": "Page not found",
+  "description": "This page could not be found. Return home or browse the site map.",
   "robots": {
-    "index": false
+    "index": false, "follow": false
   }
 };
 
