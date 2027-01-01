@@ -323,3 +323,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(link.pathname===location.pathname)link.setAttribute('aria-current','page');
   }
 });
+
+// Keep the copyright current on cached pages after the UTC year changes.
+function refreshCopyrightYear() {
+  const year = document.querySelector("[data-copyright-year]");
+  if (year) year.textContent = new Date().getUTCFullYear();
+}
+
+document.addEventListener("DOMContentLoaded", refreshCopyrightYear);
+window.addEventListener("pageshow", refreshCopyrightYear);
